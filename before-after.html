@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI/UX Audit — Before & After</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root {
+  --bg:#F5F7FA; --card:#FFFFFF; --ink:#0F1B2D; --muted:#5B6675; --line:#E9EDF1;
+  --track:#E3E7EC; --tile:#F1F4F7; --seg:#E3E7EC; --seg-on:#FFFFFF; --seg-off:#3F4A59;
+  --hero:#0F1B2D; --hero-line:#0F1B2D; --hero-ink:#FFFFFF; --hero-muted:#A9B4C4;
+  --hero-pend:#FDBA8C; --hero-avail:#7FE0BC;
+  --ok-bg:#E5F4EE; --ok-fg:#0B6B4E; --p-bg:#FDF0E6; --p-fg:#9A3412; --p-title:#7C2D12;
+  --ring:#7D8796; --chip-line:#D5DAE1; --accent:#0E7C5A; --accent-ink:#FFFFFF;
+  --link:#0B6B4E; --nav:#FFFFFF; --danger:#B42318; --danger-bg:#FDECEA;
+  --shadow:rgba(14,124,90,0.35);
+  --font:"Manrope",system-ui,sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); font-size: 15px; background: #F0F0F0; color: var(--ink); }
+h1 { font-family: var(--font); font-size: 22px; font-weight: 800; margin: 0 0 4px; }
+h2 { font-family: var(--font); font-size: 13px; font-weight: 700; margin: 0 0 16px; color: #666; letter-spacing: 0.5px; text-transform: uppercase; }
+h3 { font-family: var(--font); font-size: 16px; font-weight: 800; margin: 0 0 12px; }
+
+.page-header {
+  background: #0F1B2D; color: #fff; padding: 32px 40px;
+  display: flex; align-items: baseline; gap: 20px;
+}
+.page-header p { margin: 4px 0 0; font-size: 14px; color: #A9B4C4; }
+
+.section {
+  max-width: 1200px; margin: 32px auto; padding: 0 40px;
+}
+.section-label {
+  font-size: 11px; font-weight: 800; color: #888; text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: #ddd; }
+
+.pair {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px;
+  align-items: start;
+}
+.frame {
+  background: #fff; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+.frame-label {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+  padding: 10px 16px; border-bottom: 1px solid #eee;
+  display: flex; align-items: center; gap: 8px;
+}
+.frame-label.before { color: #c0392b; background: #fff5f5; }
+.frame-label.after  { color: #0B6B4E; background: #f0faf5; }
+.frame-label .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.frame-label.before .dot { background: #c0392b; }
+.frame-label.after  .dot { background: #0B6B4E; }
+.frame-label .change { margin-left: auto; font-size: 10px; font-weight: 700;
+  background: #0B6B4E; color: #fff; padding: 2px 8px; border-radius: 4px; text-transform: none; letter-spacing: 0; }
+.frame-label.before .change { background: #c0392b; }
+
+.mock { padding: 20px; }
+.mock.phone { max-width: 390px; }
+.mock .removed { opacity: 0.35; position: relative; }
+.mock .removed::after {
+  content: '✕ removed';
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; color: #c0392b;
+  background: rgba(255,0,0,0.04); border: 1.5px dashed rgba(192,57,43,0.4);
+  border-radius: 6px;
+}
+.mock .added { position: relative; }
+.mock .added::after {
+  content: '+ new';
+  position: absolute; top: -6px; right: -6px;
+  font-size: 9px; font-weight: 800; color: #0B6B4E;
+  background: #E5F4EE; padding: 2px 6px; border-radius: 4px;
+}
+.mock .highlight { outline: 2px solid #0B6B4E; outline-offset: 2px; border-radius: 4px; }
+.mock .highlight-remove { outline: 2px dashed #c0392b; outline-offset: 2px; border-radius: 4px; }
+
+/* App component styles */
+.m-card { background: var(--card); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.m-hero { background: var(--hero); color: var(--hero-ink); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.m-hero .lbl { font-size: 12px; color: var(--hero-muted); font-weight: 600; }
+.m-hero .big { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; }
+.m-hero .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.m-hero .tile { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+.m-hero .tile .v { font-size: 17px; font-weight: 700; }
+.m-hero .note { font-size: 12px; color: var(--hero-muted); line-height: 1.45; }
+.m-hero .update-btn { border: 1px solid rgba(255,255,255,0.25); background: transparent; color: #fff; border-radius: 999px; min-height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; font-family: var(--font); cursor: pointer; }
+.m-hero .bal-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.m-banner { background: var(--p-bg); color: var(--p-fg); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+.m-banner b { display: block; font-size: 13px; color: var(--p-title); }
+.m-banner .sm { font-size: 11px; }
+.m-list { background: var(--card); border-radius: 14px; padding: 0 12px; }
+.m-item { display: flex; align-items: center; gap: 10px; min-height: 60px; border-bottom: 1px solid var(--line); }
+.m-item:last-child { border-bottom: 0; }
+.m-item .av { width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--tile); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+.m-item .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.m-item .nm { font-size: 14px; font-weight: 700; }
+.m-item .meta { font-size: 11px; color: var(--muted); }
+.m-item .amt { font-size: 14px; font-weight: 700; }
+.m-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; background: var(--seg); border-radius: 12px; padding: 3px; }
+.m-seg button { height: 36px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; font-weight: 600; color: var(--seg-off); font-family: var(--font); cursor: pointer; }
+.m-seg button.on { background: var(--seg-on); color: var(--ink); font-weight: 700; }
+.m-group-head { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 12px 0 6px; }
+.m-group-head.clean { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: none; letter-spacing: 0; margin: 12px 0 6px; }
+.m-pill { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+.m-pill.ok { background: var(--ok-bg); color: var(--ok-fg); }
+.m-pill.p { background: var(--p-bg); color: var(--p-fg); }
+.m-empty { background: var(--card); border-radius: 14px; padding: 20px 16px; display: flex; flex-direction: column; gap: 4px; text-align: center; align-items: center; }
+.m-empty b { font-size: 14px; }
+.m-empty p { margin: 0; font-size: 12px; color: var(--muted); max-width: 28ch; line-height: 1.4; }
+.m-row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.m-h2 { font-size: 15px; font-weight: 700; margin: 0; font-family: var(--font); }
+.m-link { background: transparent; border: 0; color: var(--link); font-size: 12px; font-weight: 700; font-family: var(--font); cursor: pointer; }
+.m-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+.m-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-bottom: 14px; }
+.m-h1 { font-size: 24px; font-weight: 800; margin: 0; font-family: var(--font); }
+.m-helper { font-size: 11px; color: var(--muted); margin: -4px 0 8px; padding: 0 2px; }
+.m-setup-lbl { font-size: 12px; color: var(--hero-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.m-plan { background: var(--hero); color: var(--hero-ink); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 7px; }
+.m-plan .r { display: flex; justify-content: space-between; font-size: 13px; }
+.m-plan .r span:first-child { color: var(--hero-muted); }
+.m-plan .r span:last-child { font-weight: 700; }
+.m-plan hr { border: 0; height: 1px; background: rgba(255,255,255,0.15); margin: 3px 0; }
+.m-plan .left { font-size: 22px; font-weight: 800; color: var(--hero-avail); }
+.m-cat-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0 8px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
+.m-setup-q { font-size: 18px; font-weight: 800; margin-top: 4px; line-height: 1.25; }
+.amount-input { width: 100%; border: 0; background: transparent; text-align: center; font-size: 42px; font-weight: 800; color: var(--ink); font-family: var(--font); letter-spacing: -1px; }
+.amount-lbl { font-size: 12px; color: var(--muted); font-weight: 600; text-align: center; display: block; }
+.amount-wrapper { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; }
+.chart-avg-label { font-size: 11px; font-weight: 700; color: var(--muted); display: inline-block; padding: 2px 6px 2px 0; background: var(--card); }
+.backup-txt { font-size: 13px; color: var(--muted); font-weight: 500; line-height: 1.45; }
+
+.why { font-size: 12px; color: #555; line-height: 1.5; padding: 10px 16px 16px; border-top: 1px solid #f0f0f0; background: #fafafa; }
+.why strong { color: #0F1B2D; }
+
+@media (max-width: 800px) { .pair { grid-template-columns: 1fr; } .section { padding: 0 20px; } }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <h1>Spending Tracker — UI/UX Audit</h1>
+    <p>Before &amp; After · 10 changes implemented · Dec 27, 2026</p>
+  </div>
+</div>
+
+<!-- ─── 1. LOADING STATE ─── -->
+<div class="section">
+  <div class="section-label">Change 1 · Loading State</div>
+  <div class="pair">
+    <div class="frame">
+      <div class="frame-label before"><span class="dot"></span>Before</div>
+      <div class="mock phone">
+        <div class="m-empty">
+          <b>Loading your budget…</b>
+          <p class="highlight-remove" style="outline-color:#c0392b">Your balance, bills and entries will show up here.</p>
+        </div>
+      </div>
+      <div class="why"><strong>Problem:</strong> The subtitle explains the app to a user who already chose to open it.</div>
+    </div>
+    <div class="frame">
+      <div class="frame-label after"><span class="dot"></span>After <span class="change">simplified</span></div>
+      <div class="mock phone">
+        <div class="m-empty">
+          <b>Loading…</b>
+        </div>
+      </div>
+      <div class="why"><strong>Fix:</strong> Removed the redundant description. The loading state is a momentary state, not an onboarding screen.</div>
+    </div>
+  </div>
+
+  <!-- ─── 2. ACTIVITY GROUP HEADERS ─── -->
+  <div class="section-label">Change 2 · Activity Group Headers</div>
+  <div class="pair">
+    <div class="frame">
+      <div class="frame-label before"><span class="dot"></span>Before</div>
+      <div class="mock phone">
+        <div class="m-group-head highlight-remove">TODAY</div>
+        <div class="m-list">
+          <div class="m-item">
+            <div class="av">G</div>
+            <div class="txt"><div class="nm">Groceries</div><div class="meta">Food · Today</div></div>
+            <div class="amt">−$84.20</div>
+          </div>
+        </div>
+        <div class="m-group-head highlight-remove" style="margin-top:14px">YESTERDAY</div>
+        <div class="m-list">
+          <div class="m-item">
+            <div class="av">N</div>
+            <div class="txt"><div class="nm">Netflix</div><div class="meta">Bills · Monthly</div></div>
+            <div class="amt">−$17.99</div>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Problem:</strong> Uppercase with letter-spacing is typographically louder than the content it labels.</div>
+    </div>
+    <div class="frame">
+      <div class="frame-label after"><span class="dot"></span>After <span class="change">less noise</span></div>
+      <div class="mock phone">
+        <div class="m-group-head clean highlight">Today</div>
+        <div class="m-list">
+          <div class="m-item">
+            <div class="av">G</div>
+            <div class="txt"><div class="nm">Groceries</div><div class="meta">Food · Today</div></div>
+            <div class="amt">−$84.20</div>
+          </div>
+        </div>
+        <div class="m-group-head clean" style="margin-top:14px">Yesterday</div>
+        <div class="m-list">
+          <div class="m-item">
+            <div class="av">N</div>
+            <div class="txt"><div class="nm">Netflix</div><div class="meta">Bills · Monthly</div></div>
+            <div class="amt">−$17.99</div>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Fix:</strong> Removed <code>text-transform:uppercase</code> and <code>letter-spacing</code>. Font size reduced 13→12px. Same hierarchy, less visual weight.</div>
+    </div>
+  </div>
+
+  <!-- ─── 3. SETUP HERO ─── -->
+  <div class="section-label">Change 3 · Setup Hero — "Start Here" Label</div>
+  <div class="pair">
+    <div class="frame">
+      <div class="frame-label before"><span class="dot"></span>Before (first-time setup)</div>
+      <div class="mock phone">
+        <div class="m-hero">
+          <div>
+            <div class="m-setup-lbl highlight-remove">Start here</div>
+            <div class="m-setup-q">What does your bank account show right now?</div>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Problem:</strong> Decorative uppercase label above a self-explanatory question.</div>
+    </div>
+    <div class="frame">
+      <div class="frame-label after"><span class="dot"></span>After <span class="change">label removed</span></div>
+      <div class="mock phone">
+        <div class="m-hero">
+          <div>
+            <div class="m-setup-q" style="margin-top:0">What does your bank account show right now?</div>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Fix:</strong> "Start here" removed. The question is the heading. (The "Update bank balance" label is kept for the edit state where it provides real context.)</div>
+    </div>
+  </div>
+
+  <!-- ─── 4. HERO NOTE TEXT ─── -->
+  <div class="section-label">Change 4 · Home Hero — Note Text</div>
+  <div class="pair">
+    <div class="frame">
+      <div class="frame-label before"><span class="dot"></span>Before</div>
+      <div class="mock phone">
+        <div class="m-hero">
+          <div class="m-hero bal-row">
+            <div class="bal-row" style="display:flex;justify-content:space-between;align-items:flex-start;width:100%">
+              <div>
+                <div class="lbl" style="font-size:12px;color:var(--hero-muted);font-weight:600">Bank balance (cleared)</div>
+                <div class="big" style="font-size:30px;font-weight:800;letter-spacing:-0.5px">$2,480.15</div>
+              </div>
+              <button class="m-hero update-btn">Update</button>
+            </div>
+          </div>
+          <div class="m-hero pair-grid">
+            <div class="m-hero tile">
+              <div class="lbl" style="font-size:11px">Pending</div>
+              <div class="v" style="color:var(--hero-pend)">−$320</div>
+            </div>
+            <div class="m-hero tile">
+              <div class="lbl" style="font-size:11px">Available</div>
+              <div class="v" style="color:var(--hero-avail)">$2,160</div>
+            </div>
+          </div>
+          <div class="m-hero note highlight-remove">
+            Available is what your bank should show once 3 pending items clear. Balance last updated Apr 5.
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Problem:</strong> "Available is what your bank should show once X pending items clear" defines a labelled concept using the concept itself. Users read the label "Available" and the number; they don't need prose.</div>
+    </div>
+    <div class="frame">
+      <div class="frame-label after"><span class="dot"></span>After <span class="change">shorter</span></div>
+      <div class="mock phone">
+        <div class="m-hero">
+          <div class="bal-row" style="display:flex;justify-content:space-between;align-items:flex-start;width:100%">
+            <div>
+              <div class="lbl" style="font-size:12px;color:var(--hero-muted);font-weight:600">Bank balance (cleared)</div>
+              <div class="big" style="font-size:30px;font-weight:800;letter-spacing:-0.5px">$2,480.15</div>
+            </div>
+            <button class="m-hero update-btn">Update</button>
+          </div>
+          <div class="m-hero pair-grid">
+            <div class="m-hero tile">
+              <div class="lbl" style="font-size:11px">Pending</div>
+              <div class="v" style="color:var(--hero-pend)">−$320</div>
+            </div>
+            <div class="m-hero tile">
+              <div class="lbl" style="font-size:11px">Available</div>
+              <div class="v" style="color:var(--hero-avail)">$2,160</div>
+            </div>
+          </div>
+          <div class="m-hero note highlight" style="font-size:12px">3 pending items. Updated Apr 5.</div>
+        </div>
+      </div>
+      <div class="why"><strong>Fix:</strong> Note trimmed to the two factual pieces of information: pending count and update date. If neither applies, the note is hidden entirely.</div>
+    </div>
+  </div>
+
+  <!-- ─── 5. ACTIVITY BANNER ─── -->
+  <div class="section-label">Change 5 · Activity — Pending Banner</div>
+  <div class="pair">
+    <div class="frame">
+      <div class="frame-label before"><span class="dot"></span>Before</div>
+      <div class="mock phone">
+        <div class="m-banner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div>
+            <b>$320 still to come out</b>
+            <span class="sm highlight-remove">Tap a circle to mark an item cleared</span>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Problem:</strong> Teaching a discoverable interaction. The circle toggle is visually distinct; users tap it immediately.</div>
+    </div>
+    <div class="frame">
+      <div class="frame-label after"><span class="dot"></span>After <span class="change">factual only</span></div>
+      <div class="mock phone">
+        <div class="m-banner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div>
+            <b>$320 still to come out</b>
+            <span class="sm highlight">3 items pending</span>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Fix:</strong> Replaced instruction with the factual count. "3 items pending" is useful information; "tap a circle" is a tutorial that only needs saying once.</div>
+    </div>
+  </div>
+
+  <!-- ─── 6. ACTIVITY HELPER TEXT ─── -->
+  <div class="section-label">Change 6 · Activity — Persistent Help Text</div>
+  <div class="pair">
+    <div class="frame">
+      <div class="frame-label before"><span class="dot"></span>Before</div>
+      <div class="mock phone">
+        <div class="m-seg">
+          <button class="on">All</button>
+          <button>Pending (3)</button>
+          <button>Cleared</button>
+        </div>
+        <div class="m-helper highlight-remove">Swipe left on an entry to delete it.</div>
+        <div style="margin-top:8px">
+          <div class="m-group-head">TODAY</div>
+          <div class="m-list">
+            <div class="m-item"><div class="av">G</div><div class="txt"><div class="nm">Groceries</div><div class="meta">Food</div></div><div class="amt">−$84.20</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Problem:</strong> Permanent instructional text for a discoverable gesture, rendered on every Activity load.</div>
+    </div>
+    <div class="frame">
+      <div class="frame-label after"><span class="dot"></span>After <span class="change">removed</span></div>
+      <div class="mock phone">
+        <div class="m-seg">
+          <button class="on">All</button>
+          <button>Pending (3)</button>
+          <button>Cleared</button>
+        </div>
+        <div style="margin-top:8px">
+          <div class="m-group-head clean">Today</div>
+          <div class="m-list">
+            <div class="m-item"><div class="av">G</div><div class="txt"><div class="nm">Groceries</div><div class="meta">Food</div></div><div class="amt">−$84.20</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Fix:</strong> Helper text removed entirely. The list starts immediately after the filter. Also shows the group header fix (Change 2) together.</div>
+    </div>
+  </div>
+
+  <!-- ─── 7. BUDGET CATEGORY SUBTITLE ─── -->
+  <div class="section-label">Change 7 · Budget — Category Section Header</div>
+  <div class="pair">
+    <div class="frame">
+      <div class="frame-label before"><span class="dot"></span>Before</div>
+      <div class="mock phone">
+        <div class="m-card">
+          <div class="m-cat-head">
+            <span class="m-h2">By category</span>
+            <span class="m-sub highlight-remove">Tap a limit to change it</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><b>Food</b><span style="color:var(--muted)">$284 of $400</span></div>
+              <div style="height:7px;background:var(--track);border-radius:4px"><div style="width:71%;height:100%;background:var(--accent);border-radius:4px"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><b>Transport</b><span style="color:var(--muted)">$95 · Set limit</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Problem:</strong> "Tap a limit to change it" explains that buttons are tappable. That's what buttons do.</div>
+    </div>
+    <div class="frame">
+      <div class="frame-label after"><span class="dot"></span>After <span class="change">label removed</span></div>
+      <div class="mock phone">
+        <div class="m-card">
+          <div class="m-cat-head">
+            <span class="m-h2">By category</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><b>Food</b><span style="color:var(--muted)">$284 of $400</span></div>
+              <div style="height:7px;background:var(--track);border-radius:4px"><div style="width:71%;height:100%;background:var(--accent);border-radius:4px"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><b>Transport</b><span style="color:var(--muted)">$95 · Set limit</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Fix:</strong> Subtitle removed. The header is simply "By category" — clean and sufficient.</div>
+    </div>
+  </div>
+
+  <!-- ─── 8. TRENDS SUBTITLE ─── -->
+  <div class="section-label">Change 8 · Trends — Page Subtitle → Chart Label</div>
+  <div class="pair">
+    <div class="frame">
+      <div class="frame-label before"><span class="dot"></span>Before</div>
+      <div class="mock phone">
+        <div class="m-top">
+          <div>
+            <div class="m-h1">Trends</div>
+            <div class="m-sub highlight-remove">Averages use only months that have entries</div>
+          </div>
+        </div>
+        <div class="m-card" style="margin-top:0">
+          <div style="font-size:13px;font-weight:700">Monthly spending</div>
+          <div style="position:relative;height:120px;background:var(--tile);border-radius:8px;display:flex;align-items:flex-end;padding:8px;gap:6px">
+            <div style="flex:1;background:var(--accent);opacity:0.4;height:60%;border-radius:4px 4px 0 0"></div>
+            <div style="flex:1;background:var(--accent);opacity:0.4;height:80%;border-radius:4px 4px 0 0"></div>
+            <div style="flex:1;background:var(--accent);height:70%;border-radius:4px 4px 0 0"></div>
+            <div style="position:absolute;left:8px;top:40%;right:8px;border-top:2px dashed var(--ring)"></div>
+            <span style="position:absolute;left:8px;top:calc(40% - 16px);font-size:11px;font-weight:700;color:var(--muted);background:var(--card);padding:0 4px">Avg $1,240</span>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Problem:</strong> "Averages use only months that have entries" is a page-level declaration about the avg line on the chart. It belongs beside what it describes.</div>
+    </div>
+    <div class="frame">
+      <div class="frame-label after"><span class="dot"></span>After <span class="change">moved to chart</span></div>
+      <div class="mock phone">
+        <div class="m-top">
+          <div>
+            <div class="m-h1">Trends</div>
+          </div>
+        </div>
+        <div class="m-card" style="margin-top:0">
+          <div style="font-size:13px;font-weight:700">Monthly spending</div>
+          <div style="position:relative;height:120px;background:var(--tile);border-radius:8px;display:flex;align-items:flex-end;padding:8px;gap:6px">
+            <div style="flex:1;background:var(--accent);opacity:0.4;height:60%;border-radius:4px 4px 0 0"></div>
+            <div style="flex:1;background:var(--accent);opacity:0.4;height:80%;border-radius:4px 4px 0 0"></div>
+            <div style="flex:1;background:var(--accent);height:70%;border-radius:4px 4px 0 0"></div>
+            <div style="position:absolute;left:8px;top:40%;right:8px;border-top:2px dashed var(--ring)"></div>
+            <span class="highlight" style="position:absolute;left:8px;top:calc(40% - 16px);font-size:11px;font-weight:700;color:var(--muted);background:var(--card);padding:0 4px">Avg $1,240 · 6 mo</span>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Fix:</strong> Page subtitle removed. Chart avg label now shows "Avg $1,240 · 6 mo" — the context lives beside the avg line it describes.</div>
+    </div>
+  </div>
+
+  <!-- ─── 9. AMOUNT LABEL ─── -->
+  <div class="section-label">Change 9 · Add/Edit Sheet — Amount Label</div>
+  <div class="pair">
+    <div class="frame">
+      <div class="frame-label before"><span class="dot"></span>Before</div>
+      <div class="mock phone">
+        <div class="amount-wrapper">
+          <span class="amount-lbl highlight-remove">Amount</span>
+          <input class="amount-input" value="84.20" readonly>
+        </div>
+      </div>
+      <div class="why"><strong>Problem:</strong> "Amount" label above a giant centred number input with <code>$0.00</code> placeholder. The input communicates its purpose visually.</div>
+    </div>
+    <div class="frame">
+      <div class="frame-label after"><span class="dot"></span>After <span class="change">visually hidden</span></div>
+      <div class="mock phone">
+        <div class="amount-wrapper">
+          <!-- label still exists in DOM for screen readers, just not visible -->
+          <input class="amount-input" value="84.20" readonly>
+        </div>
+      </div>
+      <div class="why"><strong>Fix:</strong> Label moved off-screen via <code>position:absolute;left:-9999px</code> — still present for screen readers, just not visible. The large input is self-evident.</div>
+    </div>
+  </div>
+
+  <!-- ─── 10. BACKUP CARD COPY ─── -->
+  <div class="section-label">Change 10 · Settings — Backup Card Copy</div>
+  <div class="pair">
+    <div class="frame">
+      <div class="frame-label before"><span class="dot"></span>Before</div>
+      <div class="mock phone">
+        <div class="m-card">
+          <div class="m-h2">Backup</div>
+          <p class="backup-txt highlight-remove" style="margin:0">Your budget is saved <strong>only</strong> on this phone. Save a backup file now and then (to Files or iCloud Drive) so you can restore it on another device. Last backup: Apr 5, 2026.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+            <button style="height:40px;border-radius:10px;border:1px solid var(--chip-line);background:var(--card);font-weight:700;font-family:var(--font)">Save backup</button>
+            <button style="height:40px;border-radius:10px;border:1px solid var(--chip-line);background:var(--card);font-weight:700;font-family:var(--font)">Restore</button>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Problem:</strong> "Saved <strong>only</strong> on this phone" is factually wrong — cloud sync is active. Alarmist copy that contradicts the top status card.</div>
+    </div>
+    <div class="frame">
+      <div class="frame-label after"><span class="dot"></span>After <span class="change">accurate</span></div>
+      <div class="mock phone">
+        <div class="m-card">
+          <div class="m-h2">Backup</div>
+          <p class="backup-txt highlight" style="margin:0">Your data syncs to the cloud automatically. A local backup lets you restore to any device without signing in. Last backup: Apr 5, 2026.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+            <button style="height:40px;border-radius:10px;border:1px solid var(--chip-line);background:var(--card);font-weight:700;font-family:var(--font)">Save backup</button>
+            <button style="height:40px;border-radius:10px;border:1px solid var(--chip-line);background:var(--card);font-weight:700;font-family:var(--font)">Restore</button>
+          </div>
+        </div>
+      </div>
+      <div class="why"><strong>Fix:</strong> Acknowledges that cloud sync is active. Explains the actual value of a local backup (device independence, no sign-in required) without implying data is at risk.</div>
+    </div>
+  </div>
+
+</div>
+
+<div style="background:#0F1B2D;color:#A9B4C4;text-align:center;padding:24px;font-size:12px;margin-top:40px">
+  10 changes · All in index.html · No new dependencies · Business logic, auth, and data schema untouched
+</div>
+
+</body>
+</html>
